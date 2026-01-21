@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sampars Downtrade Ultra Modern</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'], }, colors: { brand: { 50: '#f0f7ff', 100: '#e0effe', 200: '#bae0fd', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a', } }, borderRadius: { '2xl': '1rem', '3xl': '1.5rem', } } } }
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+.font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+.glass-card { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.04); }
+/* Sidebar show/hide */
+#sidebar { transform: translateX(-100%); transition: transform .32s cubic-bezier(.4,0,.2,1); z-index:1000; }
+#sidebar.open { transform: translateX(0); }
+#overlay { z-index: 900; transition: opacity .25s ease; opacity: 0; pointer-events: none; }
+#overlay.show { opacity: 1; pointer-events: auto; }
+.modern-input { background:#fff; border:1.5px solid #f1f5f9; transition: all .18s ease; }
+.modern-input:focus { border-color:#2563eb; box-shadow:0 0 0 6px rgba(37,99,235,0.06); outline: none; }
+.date-picker { background: white; border: 1px solid #e2e8f0; border-radius: .75rem; padding: .5rem; }
+.fixed-top-action { position: sticky; top: 1rem; z-index: 30; background: transparent; }
+.modal-backdrop { background: rgba(2,6,23,0.5); }
+.popout { transition: transform .12s ease, box-shadow .12s ease; }
+.popout:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(2,6,23,0.08); }
+/* subtle editable target: small edit button */
+.edit-target-btn { font-size: 12px; padding: 4px 6px; border-radius: 6px; border: 1px solid #e6e7eb; background: #fff; cursor: pointer; }
+.segment { display:inline-flex; gap:6px; background:#fff; border-radius:999px; padding:4px; border:1px solid #e6e7eb; }
+.segment button { padding:6px 10px; border-radius:999px; background:transparent; border: none; cursor: pointer; }
+.segment button.active { background:#2563eb; color:white; }
+.hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.badge-new { display:inline-flex; align-items:center; gap:6px; padding:4px 8px; background:#ecfdf5; color:#065f46; border-radius:999px; font-weight:600; font-size:12px; }
+.badge-dot { width:8px; height:8px; background:#10b981; border-radius:999px; display:inline-block; }
+
+/* runtime injected sticky CSS will be appended by script */
+</style>
+</head>
+<body class="overflow-x-hidden">
+<!-- Sidebar -->
+<div id="sidebar" class="fixed top-0 left-0 w-[260px] h-full bg-white shadow-2xl border-r border-slate-100 flex flex-col">
+  <div class="p-8 border-b border-slate-50">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center shadow-lg shadow-brand-600/20">
+        <span class="text-white font-black text-xl">D</span>
+      </div>
+      <div>
+        <h1 class="font-display font-bold text-lg leading-tight text-slate-900">Sampars</h1>
+        <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Sales Office</span>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 p-4 space-y-2 mt-4">
+    <button onclick="showHome()" class="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-all group"> <span class="text-lg opacity-60 group-hover:opacity-100"></span> Deal of the Day </button>
+    <button onclick="showCustomers()" class="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-all group"> <span class="text-lg opacity-60 group-hover:opacity-100">👤</span> Customer Lookup </button>
+    <button onclick="showPriceList()" class="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-all group"> <span class="text-lg opacity-60 group-hover:opacity-100">💰</span> Price list </button>
+    <button onclick="showPriceSurvey()" class="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-all group"> <span class="text-lg opacity-60 group-hover:opacity-100">🧾</span> Price Survey </button>
+    <button onclick="showPriceSurveyFeedback()" class="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-all group"> <span class="text-lg opacity-60 group-hover:opacity-100">💬</span>Survey Feedback </button>
+    <button onclick="showSalesDashboard()" class="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-all group"> <span class="text-lg opacity-60 group-hover:opacity-100">📈</span> Sales Dashboard </button>
+  </nav>
+  <div class="p-6 mt-auto border-t border-slate-50 bg-slate-50/50">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-brand-100 border-2 border-white flex items-center justify-center text-brand-700 font-bold text-xs shadow-sm">MGD</div>
+      <div class="text-xs">
+        <p class="font-bold text-slate-800">Sampars</p>
+        <p class="text-slate-500">Marcus Garvey</p>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Overlay -->
+<div id="overlay" class="fixed inset-0 bg-slate-900/20 backdrop-blur-sm hidden" onclick="hideSidebar()"></div>
+<!-- Top Navigation -->
+<header class="sticky top-0 z-40 bg-white/70 backdrop-blur-md border-b border-slate-100 px-6 py-4">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <button id="menuBtn" onclick="toggleMenu()" class="w-10 h-10 rounded-xl hover:bg-slate-100 flex items-center justify-center transition-colors">
+        <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      </button>
+      <h2 id="pageTitle" class="font-display font-extrabold text-xl text-slate-900 tracking-tight">Deal of the Day</h2>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="hidden md:inline-flex text-[10px] font-black bg-brand-50 text-brand-600 px-2.5 py-1 rounded-lg uppercase tracking-widest">System Operational</span>
+      <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200"></div>
+    </div>
+  </div>
+</header>
+
+<!-- Add Customer Modal -->
+<div id="addCustomerModal" class="fixed inset-0 hidden items-center justify-center modal-backdrop z-50">
+  <div class="bg-white rounded-lg w-full max-w-2xl p-6 shadow-xl">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-lg">Add New Customer</h3>
+      <button onclick="closeAddModal()" class="text-slate-500 hover:text-slate-800">✕</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <input id="modal_salesCode" placeholder="Sales Code" class="modern-input p-3 rounded" />
+      <input id="modal_salesRep" placeholder="Sales Rep Name" class="modern-input p-3 rounded" />
+      <input id="modal_businessName" placeholder="Business Name" class="modern-input p-3 rounded" />
+      <input id="modal_customerNumber" placeholder="Customer Number" class="modern-input p-3 rounded" />
+      <input id="modal_businessType" placeholder="Business Type" class="modern-input p-3 rounded" />
+      <input id="modal_customerName" placeholder="Customer Name" class="modern-input p-3 rounded" />
+      <input id="modal_address" placeholder="Address" class="modern-input p-3 rounded md:col-span-2" />
+    </div>
+    <div class="mt-4 flex justify-end gap-2">
+      <button onclick="closeAddModal()" class="px-4 py-2 rounded border">Cancel</button>
+      <button onclick="modalSubmitNewCustomer()" class="px-4 py-2 rounded bg-brand-600 text-white">Add Customer</button>
+    </div>
+  </div>
+</div>
+
+<main id="content" class="content max-w-7xl mx-auto py-10 px-6 animate-slide-up"></main>
+
+<script>
+/* Full script (V1 base) with only the Deal of the Day and Price List changed to V6 behavior.
+   Everything else remains the same as V1. */
+
+/* Globals & helpers */
+let sidebarOpen = false;
+const sidebarEl = document.getElementById('sidebar');
+const overlayEl = document.getElementById('overlay');
+function toggleMenu(){ sidebarOpen = !sidebarOpen; if (sidebarOpen){ sidebarEl.classList.add('open'); overlayEl.classList.add('show'); overlayEl.classList.remove('hidden'); } else { sidebarEl.classList.remove('open'); overlayEl.classList.remove('show'); overlayEl.classList.add('hidden'); } }
+function hideSidebar(){ sidebarOpen=false; sidebarEl.classList.remove('open'); overlayEl.classList.remove('show'); overlayEl.classList.add('hidden'); }
+function setPageTitle(t){ document.getElementById('pageTitle').innerText = t; }
+function escapeHtml(s){ if (s===null||s===undefined) return ''; return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function idify(s){ return String(s).replace(/[^a-zA-Z0-9-_]/g,'_'); }
+function formatMoney(n){ if (n===null||n===undefined||n==='') return '—'; const num=Number(n); if (isNaN(num)) return String(n); return '$' + num.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function formatDateLongTime(v){ if (!v) return ''; const d=new Date(v); if (isNaN(d.getTime())) return String(v); const opts={year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}; return d.toLocaleString(undefined,opts); }
+
+/* Inject sticky CSS for price table header + first two columns */
+(function(){ const css = `.price-table thead th{ position:sticky; top:0; background:#fff; z-index:4;} .price-table tbody td.sticky-col-0, .price-table thead th.sticky-col-0{ position:sticky; left:0; z-index:3; background:#fff;} .price-table tbody td.sticky-col-1, .price-table thead th.sticky-col-1{ position:sticky; left:160px; z-index:3; background:#fff;}`; const s=document.createElement('style'); s.innerText=css; document.head.appendChild(s); })();
+
+/* ========================= Home / Deal of the Day (V6-style update applied to V1 base) ========================= */
+function showHome(){ hideSidebar(); setPageTitle("Deal of the Day"); content.innerHTML = ` <div class="grid gap-8 md:grid-cols-12"> <div class="md:col-span-12 glass-card rounded-3xl p-8 border border-white relative overflow-hidden group"> <div class="relative z-10"> <div class="flex items-center gap-2 mb-6"> <span class="px-3 py-1 bg-brand-100 text-brand-700 text-[10px] font-black rounded-full uppercase tracking-wider">Active Broadcast</span> </div> <h3 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-4">Current Announcement</h3> <div id="deal" class="min-h-[100px] mb-10"></div> <div class="pt-8 border-t border-slate-100"> <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Update Daily Message</label> <textarea id="dealInput" class="modern-input w-full p-5 rounded-2xl h-32 focus:ring-0 outline-none text-slate-700 font-medium leading-relaxed" placeholder="Type the new headline for today..."></textarea> <div class="mt-6 flex justify-end"> <button onclick="saveHomeDeal()" class="bg-brand-600 text-white px-8 py-4 rounded-2xl font-bold shadow-xl shadow-brand-600/20 hover:bg-brand-700 hover:scale-[1.02] active:scale-[0.98] transition-all"> Add Broadcast </button> </div> </div> </div> </div> </div>`; if (window.google && google.script && google.script.run) { google.script.run.withSuccessHandler(renderDealPosts).getDealOfTheDay(); } else { renderDealPosts([{message:'Derrimon Special Offer!', date:new Date().toISOString(), author:'Admin'}]); } }
+function renderDealPosts(posts){ const el=document.getElementById('deal'); if(!posts||posts.length===0){ el.innerHTML='<div class="p-6 text-slate-400">No broadcast posts</div>'; return; } let html=''; posts.forEach((p,idx)=>{ const msg=escapeHtml(p.message||''); const when=formatDateLongTime(p.date); const author=escapeHtml(p.author||''); html += `<div class="mb-6"><div class="flex justify-between items-start"><div><div class="text-3xl md:text-4xl font-display font-extrabold text-slate-900 leading-tight">${msg}</div><div class="text-sm text-slate-400 mt-2">${author} • ${when}</div></div><div class="ml-4"><button title="Delete post" class="text-slate-400 hover:text-red-500" onclick="deleteDealPrompt(${idx})">✕</button></div></div></div>`; }); el.innerHTML = html; }
+function saveHomeDeal(){ const val=document.getElementById('dealInput').value; if(!val){ alert('Please enter a message.'); return; } const pw=prompt('Enter password to add broadcast:'); if(pw===null) return; if(window.google && google.script && google.script.run){ google.script.run.withSuccessHandler(function(){ document.getElementById('dealInput').value=''; alert('Broadcast added'); google.script.run.withSuccessHandler(renderDealPosts).getDealOfTheDay(); }).withFailureHandler(e=>{ alert('Failed: '+(e && e.message?e.message:e)); }).updateDealOfTheDay(val,pw); } else { alert('Mock add'); document.getElementById('dealInput').value=''; showHome(); } }
+function deleteDealPrompt(index){ const pw=prompt('Enter password to delete this post:'); if(pw===null) return; if(window.google && google.script && google.script.run){ google.script.run.withSuccessHandler(function(){ alert('Deleted'); google.script.run.withSuccessHandler(renderDealPosts).getDealOfTheDay(); }).withFailureHandler(function(e){ alert('Failed to delete: '+(e && e.message?e.message:e)); }).deleteDeal(index,pw); } else { alert('Mock delete'); showHome(); } }
+
+/* ========================= Customers (unchanged V1) ========================= */
+const CUSTOMER_FIELDS = [ {title: 'Sales Code', synonyms: ['sales code','salescode','sales_code']}, {title: 'Sales Rep Name', synonyms: ['sales rep name','sales rep','salesrep','sales_rep_name']}, {title: 'Business Name', synonyms: ['business name','businessname','business_name']}, {title: 'Customer number', synonyms: ['customer number','customernumber','customer no','customer_no']}, {title: 'Business Type', synonyms: ['business type','businesstype','business_type']}, {title: 'Customer Name', synonyms: ['customer name','customername','customer_name']}, {title: 'Customer Number', synonyms: ['customer number','customernumber','customer_no','customer number']}, {title: 'Address', synonyms: ['address','street name','street','address 1','address1','street_name']}, ];
+function normalizeHeader(h){ if(h===null||h===undefined) return ''; return String(h).toLowerCase().replace(/[\.\#\$\[\]]/g,'').replace(/\s+/g,' ').trim(); }
+function showCustomers(){ hideSidebar(); setPageTitle("Customer Lookup"); content.innerHTML = ` <div class="glass-card rounded-3xl overflow-hidden border border-slate-100 p-6"> <div class="flex justify-between items-center mb-4 fixed-top-action"> <div class="flex items-center gap-4"> <h3 class="font-display font-bold text-lg text-slate-900">Customer Management</h3> <input id="customerSearch" placeholder="Search customers (all fields)" class="modern-input p-2 rounded w-80" oninput="filterCustomers()" /> </div> <div class="flex items-center gap-3"> <button onclick="openAddModal()" class="bg-brand-600 text-white px-4 py-2 rounded popout">Add Customer</button> <button onclick="resetCustomers()" class="px-3 py-2 rounded border">Reset</button> </div> </div> <div id="customersGrid" class="mt-20 mb-6"> <div class="p-20 text-center"><span class="animate-pulse font-bold text-slate-300">Synchronizing...</span></div> </div> </div> `; refreshCustomers(); }
+let windowCustomerData = [];
+function refreshCustomers(){ if(window.google && google.script && google.script.run){ google.script.run.withSuccessHandler(function(data){ windowCustomerData=data||[]; renderCustomersGrid(windowCustomerData); }).withFailureHandler(function(err){ console.error('getCustomers failed', err); document.getElementById('customersGrid').innerHTML = '<div class="p-6 text-red-500">Failed to load customers</div>'; }).getCustomers(); } else { windowCustomerData=[ ["Sales Code","Sales Rep Name","Business Name","Customer number","Current Cash Sale","Current Credit Sale","Business Type","Customer Name","Customer Number","Address","Street Name","Address 2","City","Parish"], ["S001","Marcus G","Corner Shop","","100.0",50.0,"Retail","Marcus G","CUST-001","12 Market St","","","Kingston","St Andrew"] ]; renderCustomersGrid(windowCustomerData); } }
+function resetCustomers(){ document.getElementById('customerSearch').value=''; refreshCustomers(); }
+function renderCustomersGrid(data){ const grid=document.getElementById('customersGrid'); if(!data||data.length<=1){ grid.innerHTML=`<div class="p-20 text-center text-slate-400 font-medium">No customers found.</div>`; return; } const headers=data[0].map(h=>normalizeHeader(h)); const rows=data.slice(1); const headerIndex={}; headers.forEach((h,i)=>headerIndex[h]=i); const fieldMap=CUSTOMER_FIELDS.map(f=>{ let idx=-1; for(const s of f.synonyms){ const norm=s.toLowerCase().replace(/\s+/g,' ').trim(); for(const hh in headerIndex){ if(hh===norm || hh.indexOf(norm)!==-1){ idx=headerIndex[hh]; break; } } if(idx!==-1) break; } return { title: f.title, idx }; }); let html=`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">`; rows.forEach(r=>{ html+=`<div class="p-4 border rounded-lg bg-white shadow-sm">`; fieldMap.forEach(f=>{ if (f.idx===-1) return; var raw=r[f.idx]; var value=(raw===null||raw===undefined)?'':String(raw); if ((f.title.toLowerCase().indexOf('customer')!==-1 && f.title.toLowerCase().indexOf('number')!==-1) && (!value||value.trim()==='')) value='Walk-in Customer'; html+=`<div class="mb-2"><div class="text-xs text-slate-400 font-semibold">${f.title}</div><div class="font-medium text-slate-800">${escapeHtml(value)}</div></div>`; }); html+=`</div>`; }); html+=`</div>`; grid.innerHTML=html; window._cust_header=headers; window._cust_rows=rows; }
+
+/* ========================= Price List (V6 changes applied to V1) ========================= */
+function showPriceList(){ hideSidebar(); setPageTitle("Price List"); content.innerHTML = ` <div class="glass-card rounded-3xl overflow-hidden border border-slate-100"> <div class="p-8 border-b border-slate-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4"> <div class="flex-1"> <h3 class="font-display font-bold text-lg text-slate-900">Global Pricing</h3> <div class="mt-4 relative max-w-md"> <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400"> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg> </div> <input id="priceSearchInput" oninput="filterPriceList()" class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-brand-600/5 outline-none shadow-sm transition-all" placeholder="Search items, categories, or criteria..." /> </div> </div> <div class="flex gap-2"> <button onclick="resetPriceList()" class="px-3 py-2 rounded border">Reset</button> <button onclick="savePriceChanges()" id="priceSaveBtn" class="px-4 py-2 rounded bg-brand-600 text-white">Save</button> <button onclick="generateFullPricePDF()" class="bg-emerald-600 text-white px-4 py-2 rounded">Generate Full Price List</button> <button onclick="openCustomPriceModal()" class="bg-slate-900 text-white px-4 py-2 rounded">Generate Custom Price List</button> </div> </div> <div class="p-6"> <div id="pricePreview" class="mb-4 text-sm text-slate-600">Recent updates will show a green badge.</div> <div id="priceTable" class="overflow-x-auto p-2"> <div class="p-6 text-slate-400">Loading Price Registry...</div> </div> </div> </div> <div id="customPriceModal" class="fixed inset-0 hidden items-center justify-center z-50 modal-backdrop"> <div class="bg-white rounded-lg w-full max-w-3xl p-6 shadow-xl"> <div class="flex justify-between items-center mb-4"> <h3 class="font-bold text-lg">Generate Custom Price List</h3> <button onclick="closeCustomPriceModal()" class="text-slate-500 hover:text-slate-800">✕</button> </div> <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"> <div class="md:col-span-2"> <label class="block text-xs font-bold mb-1">Search & Add Product</label> <div class="flex gap-2"> <input id="customSearchInput" placeholder="Search products..." class="modern-input p-2 rounded w-full" /> <button onclick="addProductFromSearch()" class="px-3 py-2 rounded bg-brand-600 text-white">Add</button> </div> <div id="custom_suggestions_container" class="mt-2"></div> <div class="mt-2 text-xs text-slate-400">Start typing to filter products, then click Add or pick from suggestions. Selected products appear below.</div> </div> <div> <label class="block text-xs font-bold mb-1">Send Email (optional)</label> <input id="customEmail" class="modern-input p-2 rounded w-full" placeholder="email@domain.com" /> <div class="mt-4"> <label class="block text-xs font-bold mb-1">Message (optional)</label> <textarea id="customMessage" class="modern-input p-2 rounded w-full" rows="4"></textarea> </div> </div> </div> <div id="customSelectedList" class="max-h-60 overflow-y-auto border rounded p-2 mb-4"></div> <div class="flex justify-end gap-2"> <button onclick="closeCustomPriceModal()" class="px-4 py-2 rounded border">Cancel</button> <button onclick="generateCustomPricePDF(false)" class="px-4 py-2 rounded bg-emerald-600 text-white">Generate PDF</button> <button onclick="generateCustomPricePDF(true)" class="px-4 py-2 rounded bg-brand-600 text-white">Send Email</button> </div> </div> </div> `; refreshPriceList(); }
+
+let fullPriceData = [];
+let displayedPriceData = [];
+
+function refreshPriceList(){
+  if (window.google && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(function(data){
+      fullPriceData = data || [];
+      displayedPriceData = fullPriceData.slice();
+      renderPriceList(displayedPriceData);
+    }).withFailureHandler(function(err){
+      console.error('getPriceList failed', err);
+      document.getElementById('priceTable').innerHTML = '<div class="p-6 text-red-500">Failed to load price list</div>';
+    }).getPriceList();
+  } else {
+    fullPriceData = [["Groceries","White Rice",35.00,"bag","Bulk",30.00,"In-Stock","Admin",new Date().toISOString()]];
+    displayedPriceData = fullPriceData.slice();
+    renderPriceList(displayedPriceData);
+  }
+}
+function resetPriceList(){ document.getElementById('priceSearchInput').value=''; displayedPriceData = fullPriceData.slice(); renderPriceList(displayedPriceData); }
+
+function renderPriceList(data) {
+  try {
+    const tableDiv = document.getElementById("priceTable");
+    if (!data || data.length === 0) { tableDiv.innerHTML = `<div class="p-6 text-slate-400">No price data</div>`; return; }
+    var recentCount = 0; var now=new Date();
+    for(var i=0;i<data.length;i++){ var u=data[i][8]; if(u){ var ud=(typeof u==='string')?new Date(u):new Date(u); if(!isNaN(ud.getTime())){ var diff=(now-ud)/(1000*60*60*24); if(diff<=7) recentCount++; } } }
+    document.getElementById('pricePreview').innerHTML = recentCount>0?(`<span class="badge-new"><span class="badge-dot"></span> ${recentCount} New!</span>`):`<span class="text-slate-400">No recent updates</span>`;
+
+    let html = `<div class="overflow-x-auto"><table class="w-full text-left text-sm price-table"><thead class="bg-slate-50"><tr> <th class="px-4 py-2 sticky-col-0">Category</th> <th class="px-4 py-2 sticky-col-1">Item</th> <th class="px-4 py-2 text-right">Original Price</th> <th class="px-4 py-2">Unit</th> <th class="px-4 py-2">Deal Criteria</th> <th class="px-4 py-2 text-right">Deal Price</th> <th class="px-4 py-2">Status</th> </tr></thead><tbody>`;
+    data.forEach((r,i) => {
+      const origVal = (r[2]!==undefined&&r[2]!==null&&r[2]!=='')?Number(r[2]):'';
+      const dealVal = (r[5]!==undefined&&r[5]!==null&&r[5]!=='')?Number(r[5]):'';
+      let recentBadge='';
+      const updatedRaw=r[8];
+      if(updatedRaw){ const ud=(typeof updatedRaw==='string')?new Date(updatedRaw):new Date(updatedRaw); if(!isNaN(ud.getTime())){ var diffDays=(new Date()-ud)/(1000*60*60*24); if(diffDays<=7) recentBadge='<span class="badge-new"><span class="badge-dot"></span> New!</span>'; } }
+      html+=`<tr class="border-b"> <td class="px-4 py-2 sticky-col-0">${escapeHtml(r[0]||'')}</td> <td class="px-4 py-2 font-bold sticky-col-1">${escapeHtml(r[1]||'')}</td> <td class="px-4 py-2 text-right"><span id="orig_display_${i}" class="mr-2">${origVal===''?'':formatMoney(origVal)}</span><button class="edit-target-btn" onclick="enterEditPrice(${i}, ${origVal===''?'null':origVal})">✎</button></td> <td class="px-4 py-2">${escapeHtml(r[3]||'')}</td> <td class="px-4 py-2"><input id="crit_${i}" class="modern-input p-1 w-40" value="${escapeHtml(r[4]||'')}"></td> <td class="px-4 py-2 text-right"><input id="deal_${i}" type="number" step="0.01" class="w-28 text-right modern-input p-1" value="${dealVal===''?'':dealVal}"></td> <td class="px-4 py-2"><select id="status_${i}" class="modern-input p-1"><option ${r[6]=='In-Stock'?'selected':''}>In-Stock</option><option ${r[6]=='OOS'?'selected':''}>OOS</option></select></td> </tr>`;
+    });
+    html += `</tbody></table></div>`;
+    tableDiv.innerHTML = html;
+  } catch(e){ console.error('renderPriceList failed', e); document.getElementById('priceTable').innerHTML = '<div class="p-6 text-red-500">Error rendering price list (see console)</div>'; }
+}
+
+function filterPriceList(){ const searchVal=document.getElementById("priceSearchInput")?.value?.toLowerCase()||""; if(!searchVal){ displayedPriceData=fullPriceData.slice(); renderPriceList(displayedPriceData); return; } displayedPriceData=fullPriceData.filter(r=>r.some(cell=>String(cell||'').toLowerCase().includes(searchVal))); renderPriceList(displayedPriceData); }
+
+/* Inline edit original price */
+function enterEditPrice(i,currentValue){ const displayEl=document.getElementById('orig_display_'+i); if(!displayEl) return; const inputId='orig_input_'+i; const saveBtnId='orig_save_'+i; const cancelBtnId='orig_cancel_'+i; const html=`<input id="${inputId}" type="number" class="modern-input p-1 text-right w-24 inline-block" value="${currentValue||''}" /> <button id="${saveBtnId}" class="ml-2 edit-target-btn">Save</button> <button id="${cancelBtnId}" class="ml-2 edit-target-btn">Cancel</button>`; displayEl.insertAdjacentHTML('afterend', html); displayEl.style.display='none'; document.getElementById(saveBtnId).onclick = function(){ const newVal=Number(document.getElementById(inputId).value); if(isNaN(newVal)){ alert('Enter a valid number'); return; } const pw=prompt('Enter password to update price:'); if(pw===null) return; if(!(window.google && google.script && google.script.run)){ if(fullPriceData && fullPriceData[i]) fullPriceData[i][2]=newVal; cleanup(); displayEl.innerText=formatMoney(newVal); displayEl.style.display=''; return; } google.script.run.withSuccessHandler(function(){ google.script.run.withSuccessHandler(function(data){ fullPriceData = data || []; displayedPriceData = fullPriceData.slice(); renderPriceList(displayedPriceData); }).getPriceList(); }).withFailureHandler(function(err){ alert('Failed to update: '+(err && err.message?err.message:err)); }).updatePriceFields(i,newVal,null,null,null,pw); cleanup(); }; document.getElementById(cancelBtnId).onclick = function(){ cleanup(); }; function cleanup(){ const inp=document.getElementById(inputId); const s=document.getElementById(saveBtnId); const c=document.getElementById(cancelBtnId); if(inp) inp.remove(); if(s) s.remove(); if(c) c.remove(); displayEl.style.display=''; } }
+
+/* Save changes (bulk) */
+function savePriceChanges(){ const pw=prompt('Enter password to save price changes:'); if(pw===null) return; if(!(window.google && google.script && google.script.run)){ alert('Mock save - no Apps Script available'); return; } for(let i=0;i<displayedPriceData.length;i++){ const orig = document.getElementById('orig_input_'+i)?.value; const crit = document.getElementById('crit_'+i)?.value; const deal = document.getElementById('deal_'+i)?.value; const status = document.getElementById('status_'+i)?.value; google.script.run.withFailureHandler(function(err){ console.error('Price update failed: '+(err && err.message?err.message:err)); }).updatePriceFields(i, orig?Number(orig):null, crit||null, deal?Number(deal):null, status||null, pw); } setTimeout(()=>{ if(window.google && google.script && google.script.run) google.script.run.withSuccessHandler(function(data){ fullPriceData = data || []; displayedPriceData = fullPriceData.slice(); renderPriceList(displayedPriceData); }).getPriceList(); },1200); alert('Price update requests sent.'); }
+
+/* ----------------- PDF generation & Custom Popout (V6 behavior applied) ----------------- */
+function generateFullPricePDF(){ if(!(window.google && google.script && google.script.run)){ alert('Mock generate PDF'); return; } google.script.run.withSuccessHandler(downloadBase64).withFailureHandler(function(err){ alert('Failed to generate PDF: '+(err && err.message?err.message:err)); }).generatePriceListPDFBase64(); }
+
+function openCustomPriceModal(){ const modal=document.getElementById('customPriceModal'); document.getElementById('customSearchInput').value=''; document.getElementById('customEmail').value=''; document.getElementById('customMessage').value=''; document.getElementById('customSelectedList').innerHTML=''; modal.classList.remove('hidden'); modal.classList.add('flex'); window._productIndex = (fullPriceData||[]).map((r,idx)=>({idx:idx,product:String(r[1]||''),price:r[2],unit:r[3]})); window._selectedCustom=[]; const input=document.getElementById('customSearchInput'); input.oninput=function(){ const val=(this.value||'').toLowerCase().trim(); const suggestions=(window._productIndex||[]).filter(p=>p.product.toLowerCase().includes(val) || (p.category && p.category.toLowerCase().includes(val))).slice(0,8); let box=document.getElementById('custom_suggestions'); if(!box){ box=document.createElement('div'); box.id='custom_suggestions'; box.className='mt-2 max-h-40 overflow-y-auto border rounded p-2 bg-white'; document.getElementById('custom_suggestions_container').appendChild(box); } box.innerHTML = suggestions.map(s=>`<div class="p-2 hover:bg-slate-50 cursor-pointer" onclick="addProductByIndex(${s.idx})">${escapeHtml(s.product)} <span class="text-xs text-slate-400"> ${formatMoney(s.price)} • ${escapeHtml(s.unit)}</span></div>`).join('') || '<div class="p-2 text-slate-400">No matches</div>'; }; }
+function closeCustomPriceModal(){ const modal=document.getElementById('customPriceModal'); modal.classList.remove('flex'); modal.classList.add('hidden'); const sug=document.getElementById('custom_suggestions'); if(sug) sug.remove(); window._productIndex=[]; window._selectedCustom=[]; document.getElementById('customSelectedList').innerHTML=''; }
+function addProductFromSearch(){ const q=(document.getElementById('customSearchInput')?.value||'').trim(); if(!q) return alert('Type to search and pick a product from suggestions.'); const found=(window._productIndex||[]).find(p=>p.product.toLowerCase().includes(q.toLowerCase())); if(!found) return alert('No matching product found.'); addProductByIndex(found.idx); }
+function addProductByIndex(idx){ window._selectedCustom = window._selectedCustom || []; if(window._selectedCustom.some(s=>s.idx===idx)) return; const row = fullPriceData[idx]||[]; const priceVal = (row[2] !== undefined && row[2] !== null && row[2] !== '') ? Number(row[2]) : ''; const item = { idx: idx, product: row[1]||'', price: priceVal, unit: row[3]||'', criteria: row[4]||'', special: row[5]||'' }; window._selectedCustom.push(item); renderCustomSelected(); const sug=document.getElementById('custom_suggestions'); if(sug) sug.remove(); document.getElementById('customSearchInput').value=''; }
+function renderCustomSelected(){ const cont=document.getElementById('customSelectedList'); const items=window._selectedCustom||[]; if(!items.length){ cont.innerHTML='<div class="p-4 text-slate-400">No products selected.</div>'; return; } let html='<div class="space-y-2">'; items.forEach((it,i)=>{ html+=`<div class="p-2 bg-white rounded flex gap-3 items-center border"><div class="w-1/3"><div class="font-bold">${escapeHtml(it.product)}</div><div class="text-xs text-slate-400">${escapeHtml(it.unit)} • ${formatMoney(it.price)}</div></div><div class="flex-1"><input placeholder="Deal Criteria" class="modern-input p-2 w-full" data-i="${i}" oninput="window._selectedCustom[${i}].criteria=this.value" value="${escapeHtml(it.criteria)}" /></div><div class="w-40"><input placeholder="Special Price" type="number" step="0.01" class="modern-input p-2 w-full" data-i="${i}" oninput="window._selectedCustom[${i}].special=this.value" value="${escapeHtml(it.special)}" /></div><div><button class="px-2 py-1 rounded border" onclick="removeCustomItem(${i})">Remove</button></div></div>`; }); html+='</div>'; cont.innerHTML=html; }
+function removeCustomItem(i){ (window._selectedCustom||[]).splice(i,1); renderCustomSelected(); }
+
+function generateCustomPricePDF(sendEmail){ const selected=(window._selectedCustom||[]).map(it=>({ category: fullPriceData[it.idx][0]||'', product: it.product, price: (it.price !== undefined && it.price !== null && it.price !== '') ? Number(it.price) : '', unit: it.unit, criteria: it.criteria || '', special: (it.special !== undefined && it.special !== null && it.special !== '') ? Number(it.special) : '' })); if(!selected.length) return alert('Please select at least one item.'); const msg=document.getElementById('customMessage')?.value||''; const email=document.getElementById('customEmail')?.value||''; if(!(window.google && google.script && google.script.run)){ alert('Mock generate custom PDF'); closeCustomPriceModal(); return; } google.script.run.withSuccessHandler(function(obj){ if(sendEmail){ if(!email) return alert('Please provide an email address before sending.'); google.script.run.withSuccessHandler(function(){ alert('Email sent'); closeCustomPriceModal(); }).withFailureHandler(function(err){ alert('Failed to send: '+(err && err.message?err.message:err)); }).sendPriceListEmail(email, obj.data, obj.filename, msg); } else { downloadBase64(obj); closeCustomPriceModal(); } }).withFailureHandler(function(err){ alert('Failed to generate custom PDF: '+(err && err.message?err.message:err)); }).generateCustomPriceListPDFBase64(selected, msg); }
+
+/* Utility to download base64 */
+function downloadBase64(obj){ if(!obj||!obj.data){ alert('No data returned'); return; } const b64=obj.data; const byteChars=atob(b64); const byteNumbers=new Array(byteChars.length); for(let i=0;i<byteChars.length;i++) byteNumbers[i]=byteChars.charCodeAt(i); const byteArray=new Uint8Array(byteNumbers); const blob=new Blob([byteArray],{type:obj.mimeType}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=obj.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }
+
+/* ========================= Price Survey, Feedback, Sales Dashboard (V1 kept) ========================= */
+/* (All V1 logic left unchanged for survey and sales dashboard functions.) */
+function showPriceSurvey(){ hideSidebar(); setPageTitle('Price Survey'); content.innerHTML = ` <div class="glass-card rounded-3xl p-6"> <h2 class="font-bold text-lg">Price Survey</h2> <p class="text-sm text-slate-500">Submit supplier price observations.</p> <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-3"> <div> <label class="block text-xs font-bold mb-1">Item</label> <input id="survey_item" list="items_datalist" class="modern-input p-2 rounded w-full" placeholder="Type or choose item..." /> <datalist id="items_datalist"><option>Loading...</option></datalist> </div> <div> <label class="block text-xs font-bold mb-1">Unit</label> <input id="survey_unit" class="modern-input p-2 rounded w-full" placeholder="e.g., bag, kg" /> </div> <div> <label class="block text-xs font-bold mb-1">Supplier</label> <input id="survey_supplier" class="modern-input p-2 rounded w-full" /> </div> <div> <label class="block text-xs font-bold mb-1">Price</label> <input id="survey_price" type="number" step="0.01" class="modern-input p-2 rounded w-full" /> </div> <div class="md:col-span-2"> <label class="block text-xs font-bold mb-1">Notes</label> <textarea id="survey_notes" class="modern-input p-2 rounded w-full"></textarea> </div> </div> <div class="mt-4 flex justify-end gap-2"> <button onclick="submitSurvey()" class="px-4 py-2 rounded bg-brand-600 text-white">Submit Survey</button> </div> </div>`; if(window.google && google.script && google.script.run) google.script.run.withSuccessHandler(function(items){ const dl=document.getElementById('items_datalist'); dl.innerHTML=''; items.forEach(function(it){ const opt=document.createElement('option'); opt.value=it; dl.appendChild(opt); }); }).getPriceListItems(); }
+function submitSurvey(){ const entry={ itemName: document.getElementById('survey_item')?.value, unit: document.getElementById('survey_unit')?.value, supplier: document.getElementById('survey_supplier')?.value, price: document.getElementById('survey_price')?.value, notes: document.getElementById('survey_notes')?.value }; if(!entry.itemName||!entry.price){ alert('Please supply at least Item and Price'); return; } if(!(window.google && google.script && google.script.run)){ alert('Mock submit survey'); return; } google.script.run.withSuccessHandler(function(res){ alert(res); ['survey_item','survey_unit','survey_supplier','survey_price','survey_notes'].forEach(id=>{ if(document.getElementById(id)) document.getElementById(id).value=''; }); }).withFailureHandler(function(err){ alert('Failed to submit: '+(err && err.message?err.message:err)); }).addPriceSurveyEntry(entry); }
+
+function showPriceSurveyFeedback(){ hideSidebar(); setPageTitle('Price Survey Feedback'); content.innerHTML = ` <div class="glass-card rounded-3xl p-6"> <div class="flex justify-between items-center"> <h2 class="font-bold text-lg">Survey Feedback</h2> <div> <input id="survey_filter" placeholder="Filter..." class="modern-input p-2 rounded" oninput="filterSurveyFeedback()" /> <button onclick="refreshSurveyFeedback()" class="ml-2 px-3 py-2 rounded border">Refresh</button> </div> </div> <div id="surveyList" class="mt-4"> <div class="p-6 text-slate-400">Loading responses...</div> </div> </div>`; refreshSurveyFeedback(); }
+let windowSurveyData=[]; function refreshSurveyFeedback(){ if(!(window.google && google.script && google.script.run)){ windowSurveyData=[['admin@','2026-01-01','ACME','White Rice','bag',35,'Sample']]; renderSurveyFeedback(windowSurveyData); return; } google.script.run.withSuccessHandler(function(rows){ windowSurveyData = rows||[]; renderSurveyFeedback(windowSurveyData); }).withFailureHandler(function(err){ document.getElementById('surveyList').innerHTML='<div class="p-4 text-red-500">Failed to load</div>'; }).getPriceSurveyEntries(); }
+function renderSurveyFeedback(data){ const c=document.getElementById('surveyList'); if(!data||data.length===0){ c.innerHTML='<div class="p-6 text-slate-500">No responses</div>'; return; } let html='<div class="space-y-3">'; const now=new Date(); data.forEach(function(r){ var createdBy=r[0]||''; var date=r[1]||''; var supplier=r[2]||''; var item=r[3]||''; var unit=r[4]||''; var price=r[5]||''; var notes=r[6]||''; var badge=''; if(date){ var d=new Date(date); if(!isNaN(d.getTime())){ var diff=(now-d)/(1000*60*60*24); if(diff<=7) badge='<span class="badge-new"><span class="badge-dot"></span> New!</span>'; } } html+=`<div class="p-4 border rounded-lg bg-white flex justify-between items-start"><div><div class="font-bold">${escapeHtml(item)} <span class="text-xs text-slate-400">(${escapeHtml(unit)})</span></div><div class="text-sm text-slate-500">${escapeHtml(supplier)} • ${escapeHtml(createdBy)} • ${escapeHtml(date)}</div><div class="mt-2 text-sm">Price: <strong>${formatMoney(price)}</strong></div><div class="mt-2 text-sm text-slate-600">${escapeHtml(notes)}</div></div><div>${badge}</div></div>`; }); html += '</div>'; c.innerHTML = html; }
+function filterSurveyFeedback(){ const q=(document.getElementById('survey_filter')?.value||'').toLowerCase().trim(); if(!windowSurveyData) return; if(!q){ renderSurveyFeedback(windowSurveyData); return; } const filtered = windowSurveyData.filter(r=>r.some(c=>(''+(c||'')).toLowerCase().includes(q))); renderSurveyFeedback(filtered); }
+
+/* ========================= Sales Dashboard (restored from V1) ========================= */
+let windowSalesData = []; let windowRawCashData=[]; let windowRawCreditData=[]; let rawView='cash';
+function showSalesDashboard(){
+  hideSidebar(); setPageTitle("Sales Performance");
+  content.innerHTML = `
+  <div class="grid gap-6 mb-8 md:grid-cols-5">
+    <div class="glass-card p-6 rounded-3xl border border-white">
+      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Dept Target</p>
+      <h4 id="statDeptTarget" class="text-2xl font-display font-bold text-slate-900">$0.00</h4>
+    </div>
+    <div class="glass-card p-6 rounded-3xl border border-white">
+      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Sales</p>
+      <h4 id="statTotalSales" class="text-2xl font-display font-bold text-slate-900">$0.00</h4>
+    </div>
+    <div class="glass-card p-6 rounded-3xl border border-white">
+      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Avg Performance</p>
+      <h4 id="statAvgPerf" class="text-2xl font-display font-bold text-emerald-500">0%</h4>
+    </div>
+    <div class="glass-card p-6 rounded-3xl border border-white">
+      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Cash vs Credit</p>
+      <h4 id="statCashCredit" class="text-2xl font-display font-bold text-slate-900">0/0</h4>
+    </div>
+    <div class="glass-card p-6 rounded-3xl border border-white">
+      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Customer Reach</p>
+      <h4 id="statCustReach" class="text-2xl font-display font-bold text-brand-600">0%</h4>
+    </div>
+  </div>
+
+  <div class="glass-card rounded-3xl overflow-hidden border border-slate-100 mb-8">
+    <div class="p-8 border-b border-slate-50 flex justify-between items-center">
+      <div>
+        <h3 class="font-display font-bold text-lg text-slate-900">Sales Breakdown</h3>
+        <p class="text-sm text-slate-500 font-medium">Representative performance tracking against targets.</p>
+      </div>
+    </div>
+    <div id="salesTable" class="overflow-x-auto p-4">
+      <div class="p-6 text-slate-500">Loading Sales Data...</div>
+    </div>
+  </div>
+
+  <div class="glass-card rounded-3xl p-8 border border-slate-100 mb-8">
+    <h3 class="font-display font-bold text-lg text-slate-900 mb-4">Top 3 Performers (Closest to Target %)</h3>
+    <div id="topPerformers" class="overflow-x-auto">
+      <div class="p-10 text-center"><span class="animate-pulse font-bold text-slate-300">Loading Top Performers...</span></div>
+    </div>
+  </div>
+
+  <div class="glass-card rounded-3xl overflow-hidden border border-slate-100">
+    <div class="p-8 border-b border-slate-50 flex justify-between items-center">
+      <div>
+        <h3 class="font-display font-bold text-lg text-slate-900">Raw Sales Breakdown</h3>
+        <p class="text-sm text-slate-500 font-medium">Detailed transaction data from Cash and Credit sales.</p>
+      </div>
+      <div>
+        <div class="segment">
+          <button id="seg_cash" class="active" onclick="setRawView('cash')">Cash Sales</button>
+          <button id="seg_credit" onclick="setRawView('credit')">Credit Sales</button>
+        </div>
+      </div>
+    </div>
+    <div class="px-4 pb-4">
+      <div id="rawControls" class="flex flex-col sm:flex-row gap-4 mb-6 mt-4"></div>
+      <div class="flex justify-end gap-2 mb-2">
+        <button onclick="downloadRaw('cash')" class="px-3 py-2 rounded border">Download Cash CSV</button>
+        <button onclick="downloadRaw('credit')" class="px-3 py-2 rounded border">Download Credit CSV</button>
+      </div>
+      <div id="rawContainer" class="mt-2">
+        <div id="rawTableArea" class="overflow-x-auto p-2">
+          <div class="p-6 text-slate-500">Select Cash or Credit to load raw data.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
+  if (window.google && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(function(d){ windowSalesData = d || []; renderSalesData(windowSalesData); }).getSalesData();
+    google.script.run.withSuccessHandler(function(d){ windowRawCashData = d || []; }).getCashSalesRaw();
+    google.script.run.withSuccessHandler(function(d){ windowRawCreditData = d || []; }).getCreditSalesRaw();
+  } else {
+    windowSalesData = [ ["REP001", "James Smith", 100000, 45000, 50000, 95000, 0.95, 50, 45, 0.90, 200], ["REP002", "Sarah Wilson", 120000, 80000, 50000, 130000, 1.08, 60, 58, 0.96, 250] ];
+    windowRawCashData = [["TXN001","STAFF001","CUST001","2024-01-01",100.00,5.00],["TXN002","STAFF002","CUST002","2024-01-05",200.00,10.00]];
+    windowRawCreditData = [["1","CUST001","John Doe","2024-01-02",150.00],["2","CUST002","Jane Roe","2024-01-08",300.00]];
+    renderSalesData(windowSalesData);
+  }
+  setRawView(rawView);
+}
+
+function renderSalesData(data) {
+  const tableDiv = document.getElementById("salesTable");
+  if (!data || data.length === 0) { tableDiv.innerHTML = `<div class="p-6 text-slate-500">No sales data available.</div>`; return; }
+  let totalSalesSum = 0, totalPerfSum = 0, totalTargetSum = 0, cashSum = 0, creditSum = 0, custReachSum = 0;
+  let html = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50"><tr> <th class="px-6 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 border-b">Rep Details</th> <th class="px-6 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 border-b text-right">Target</th> <th class="px-6 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 border-b text-right">Cash/Credit</th> <th class="px-6 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 border-b text-right">Total Sales</th> <th class="px-6 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 border-b text-center">Sales %</th> <th class="px-6 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 border-b text-center">Cust %</th> </tr></thead><tbody class="divide-y divide-slate-50">`;
+  data.forEach(function(r){
+    const repId = r[0]; const name = r[1]; const target = parseFloat(r[2] || 0); const cash = parseFloat(r[3] || 0); const credit = parseFloat(r[4] || 0); const total = parseFloat(r[5] || 0); const salesPerc = (parseFloat(r[6]) || 0) * 100; const custTarget = parseFloat(r[7] || 0); const custSold = parseFloat(r[8] || 0); const custPerc = parseFloat(r[9] || 0) * 100;
+    totalSalesSum += total; totalPerfSum += salesPerc; totalTargetSum += target; cashSum += cash; creditSum += credit; custReachSum += (isNaN(custPerc)?0:custPerc);
+    const safeId = idify(repId);
+    html += `<tr class="hover:bg-slate-50/50 transition-colors"> <td class="px-6 py-4"> <div class="font-bold text-slate-800">${escapeHtml(name)}</div> <div class="text-[10px] font-medium text-slate-400 uppercase tracking-widest">${escapeHtml(repId)}</div> </td> <td class="px-6 py-4 text-right font-medium text-slate-600"> <span id="target_display_${safeId}">${formatMoney(target)}</span> <button class="ml-2 edit-target-btn" onclick="enterEditTarget('${safeId}', '${escapeHtml(repId)}', ${target})">✎</button> </td> <td class="px-6 py-4 text-right"> <div class="text-slate-700 font-bold">${formatMoney(cash)}</div> <div class="text-[10px] text-slate-400 font-medium">${formatMoney(credit)} (CR)</div> </td> <td class="px-6 py-4 text-right font-black text-slate-900">${formatMoney(total)}</td> <td class="px-6 py-4 text-center"> <div class="flex flex-col items-center"> <span class="font-bold ${salesPerc >= 100 ? 'text-emerald-500' : 'text-amber-500'}">${salesPerc.toFixed(1)}%</span> <div class="w-16 h-1 bg-slate-100 rounded-full mt-1 overflow-hidden"> <div class="h-full ${salesPerc >= 100 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${Math.min(salesPerc,100)}%"></div> </div> </div> </td> <td class="px-6 py-4 text-center"> <div class="font-bold text-brand-600">${isNaN(custPerc) ? '—' : custPerc.toFixed(1) + '%'}</div> <div class="text-xs text-slate-400">${(isNaN(custSold)?0:custSold)}/${(isNaN(custTarget)?0:custTarget)}</div> </td> </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  tableDiv.innerHTML = html;
+  document.getElementById("statDeptTarget").innerText = formatMoney(totalTargetSum);
+  document.getElementById("statTotalSales").innerText = formatMoney(totalSalesSum);
+  document.getElementById("statAvgPerf").innerText = (totalPerfSum / data.length).toFixed(1) + "%";
+  document.getElementById("statCashCredit").innerText = ((cashSum / 1000).toFixed(0) + "k / " + (creditSum / 1000).toFixed(0) + "k");
+  document.getElementById("statCustReach").innerText = (custReachSum / data.length).toFixed(1) + "%";
+
+  // top performers
+  const sortedData = [...data].sort((a,b) => (parseFloat(b[6])||0) - (parseFloat(a[6])||0));
+  const top3 = sortedData.slice(0,3);
+  let topHtml = `<div class="space-y-4">`;
+  top3.forEach(r=>{ const name=r[1]; const salesPerc=(parseFloat(r[6])||0)*100; const total=parseFloat(r[5]||0); const target=parseFloat(r[2]||0); topHtml += `<div class="flex justify-between items-center p-4 bg-slate-50 rounded-2xl"><div><div class="font-bold text-slate-800">${escapeHtml(name)}</div><div class="text-sm text-slate-500">${formatMoney(total)} / ${formatMoney(target)}</div></div><span class="font-bold text-2xl ${salesPerc >= 100 ? 'text-emerald-500' : 'text-amber-500'}">${salesPerc.toFixed(1)}%</span></div>`; });
+  if(top3.length===0) topHtml += `<div class="text-center text-slate-400 py-4">Need more data for top 3</div>`;
+  topHtml += `</div>`;
+  document.getElementById("topPerformers").innerHTML = topHtml;
+}
+
+/* edit target UX */
+function enterEditTarget(safeId, repIdDisplay, currentValue){
+  const displayEl = document.getElementById('target_display_' + safeId);
+  if (!displayEl) return;
+  const inputId = 'target_input_' + safeId; const saveBtnId = 'target_save_' + safeId; const cancelBtnId = 'target_cancel_' + safeId;
+  const html = `<input id="${inputId}" type="number" class="modern-input p-1 text-right w-28 inline-block" value="${currentValue}" /> <button id="${saveBtnId}" class="ml-2 edit-target-btn">Save</button> <button id="${cancelBtnId}" class="ml-2 edit-target-btn">Cancel</button>`;
+  displayEl.insertAdjacentHTML('afterend', html); displayEl.style.display='none';
+  document.getElementById(saveBtnId).onclick=function(){ const newVal=Number(document.getElementById(inputId).value); if(isNaN(newVal)){ alert('Enter a valid number'); return; } const pw=prompt('Enter password to update target:'); if(pw===null) return; if(!(window.google && google.script && google.script.run)){ alert('Mock update target: '+newVal); cleanup(); displayEl.innerText=formatMoney(newVal); displayEl.style.display=''; return; } google.script.run.withSuccessHandler(function(res){ alert(res); google.script.run.withSuccessHandler(function(d){ windowSalesData = d || []; renderSalesData(windowSalesData); }).getSalesData(); }).withFailureHandler(function(err){ alert('Failed to update target: '+(err && err.message?err.message:err)); }).updateSalesTarget(repIdDisplay,newVal,pw); cleanup(); };
+  document.getElementById(cancelBtnId).onclick=function(){ cleanup(); };
+  function cleanup(){ const inp=document.getElementById(inputId); const s=document.getElementById(saveBtnId); const c=document.getElementById(cancelBtnId); if(inp) inp.remove(); if(s) s.remove(); if(c) c.remove(); displayEl.style.display=''; }
+}
+
+/* Raw view controls & renderers */
+function setRawView(which){ rawView = which==='credit'? 'credit':'cash'; document.getElementById('seg_cash').classList.toggle('active', rawView==='cash'); document.getElementById('seg_credit').classList.toggle('active', rawView==='credit'); const controls=document.getElementById('rawControls'); controls.innerHTML=''; if(rawView==='cash'){ controls.innerHTML = ` <input id="cash_start" type="date" class="modern-input p-2 rounded date-picker" /> <input id="cash_end" type="date" class="modern-input p-2 rounded date-picker" /> <input id="cash_search" placeholder="search..." class="modern-input p-2 rounded" oninput="filterRawData('cash')" /> <button onclick="filterRawData('cash')" class="px-3 py-2 rounded border">Filter</button> `; renderRawTable('cash'); } else { controls.innerHTML = ` <input id="cred_start" type="date" class="modern-input p-2 rounded date-picker" /> <input id="cred_end" type="date" class="modern-input p-2 rounded date-picker" /> <input id="cred_search" placeholder="search..." class="modern-input p-2 rounded" oninput="filterRawData('credit')" /> <button onclick="filterRawData('credit')" class="px-3 py-2 rounded border">Filter</button> `; renderRawTable('credit'); } }
+function renderRawTable(type){ const tableArea=document.getElementById('rawTableArea'); if(type==='cash'){ const data=windowRawCashData||[]; if(!data.length){ tableArea.innerHTML='<div class="p-4 text-slate-500">No cash data</div>'; return; } let html=`<div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50"><tr> <th class="p-2">Transaction No.</th><th class="p-2">Staff ID</th><th class="p-2">Customer No.</th><th class="p-2">Date</th><th class="p-2 text-right">Net Amount</th><th class="p-2 text-right">Discount</th> </tr></thead><tbody>`; data.forEach(function(r){ var cust=r[2]||'Walk-in Customer'; html+=`<tr class="border-b"><td class="p-2">${escapeHtml(r[0])}</td><td class="p-2">${escapeHtml(r[1])}</td><td class="p-2">${escapeHtml(cust)}</td><td class="p-2">${escapeHtml(r[3])}</td><td class="p-2 text-right">${formatMoney(r[4])}</td><td class="p-2 text-right">${formatMoney(r[5])}</td></tr>`; }); html+=`</tbody></table></div>`; tableArea.innerHTML=html; } else { const data=windowRawCreditData||[]; if(!data.length){ tableArea.innerHTML='<div class="p-4 text-slate-500">No credit data</div>'; return; } let html=`<div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50"><tr> <th class="p-2">No.</th><th class="p-2">Customer No.</th><th class="p-2">Customer Name</th><th class="p-2">Release Date</th><th class="p-2 text-right">Amount</th> </tr></thead><tbody>`; data.forEach(function(r){ var cust=r[1]||'Walk-in Customer'; html+=`<tr class="border-b"><td class="p-2">${escapeHtml(r[0])}</td><td class="p-2">${escapeHtml(cust)}</td><td class="p-2">${escapeHtml(r[2])}</td><td class="p-2">${escapeHtml(r[3])}</td><td class="p-2 text-right">${formatMoney(r[4])}</td></tr>`; }); html+=`</tbody></table></div>`; tableArea.innerHTML=html; } }
+function filterRawData(type){ if(type==='cash'){ const start=document.getElementById('cash_start')?.value; const end=document.getElementById('cash_end')?.value; const q=(document.getElementById('cash_search')?.value||'').toLowerCase().trim(); let data=(windowRawCashData||[]).slice(); if(start) data=data.filter(r=>r[3]>=start); if(end) data=data.filter(r=>r[3]<=end); if(q) data=data.filter(r=>r.some(c=>(''+(c||'')).toLowerCase().includes(q))); const tableArea=document.getElementById('rawTableArea'); if(!data.length){ tableArea.innerHTML='<div class="p-4 text-slate-500">No results</div>'; return; } let html=`<div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50"><tr> <th class="p-2">Transaction No.</th><th class="p-2">Staff ID</th><th class="p-2">Customer No.</th><th class="p-2">Date</th><th class="p-2 text-right">Net Amount</th><th class="p-2 text-right">Discount</th> </tr></thead><tbody>`; data.forEach(function(r){ var cust=r[2]||'Walk-in Customer'; html+=`<tr class="border-b"><td class="p-2">${escapeHtml(r[0])}</td><td class="p-2">${escapeHtml(r[1])}</td><td class="p-2">${escapeHtml(cust)}</td><td class="p-2">${escapeHtml(r[3])}</td><td class="p-2 text-right">${formatMoney(r[4])}</td><td class="p-2 text-right">${formatMoney(r[5])}</td></tr>`; }); html+=`</tbody></table></div>`; tableArea.innerHTML=html; } else { const start=document.getElementById('cred_start')?.value; const end=document.getElementById('cred_end')?.value; const q=(document.getElementById('cred_search')?.value||'').toLowerCase().trim(); let data=(windowRawCreditData||[]).slice(); if(start) data=data.filter(r=>r[3]>=start); if(end) data=data.filter(r=>r[3]<=end); if(q) data=data.filter(r=>r.some(c=>(''+(c||'')).toLowerCase().includes(q))); const tableArea=document.getElementById('rawTableArea'); if(!data.length){ tableArea.innerHTML='<div class="p-4 text-slate-500">No results</div>'; return; } let html=`<div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50"><tr> <th class="p-2">No.</th><th class="p-2">Customer No.</th><th class="p-2">Customer Name</th><th class="p-2">Release Date</th><th class="p-2 text-right">Amount</th> </tr></thead><tbody>`; data.forEach(function(r){ var cust=r[1]||'Walk-in Customer'; html+=`<tr class="border-b"><td class="p-2">${escapeHtml(r[0])}</td><td class="p-2">${escapeHtml(cust)}</td><td class="p-2">${escapeHtml(r[2])}</td><td class="p-2">${escapeHtml(r[3])}</td><td class="p-2 text-right">${formatMoney(r[4])}</td></tr>`; }); html+=`</tbody></table></div>`; tableArea.innerHTML=html; } }
+function downloadRaw(type){ if(!(window.google && google.script && google.script.run)){ alert('Mock download'); return; } google.script.run.withSuccessHandler(function(obj){ if(!obj||!obj.data){ alert('No data returned'); return; } const b64=obj.data; const byteChars=atob(b64); const byteNumbers=new Array(byteChars.length); for(let i=0;i<byteChars.length;i++) byteNumbers[i]=byteChars.charCodeAt(i); const byteArray=new Uint8Array(byteNumbers); const blob=new Blob([byteArray],{type:obj.mimeType}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=obj.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); }).withFailureHandler(function(err){ alert('Failed to generate CSV: ' + (err && err.message ? err.message : err)); }).downloadRawExcelBase64(type); }
+
+/* Initial route */
+showHome();
+
+// click outside sidebar to close
+document.addEventListener('click', (e) => { if (!sidebarOpen) return; const sb=document.getElementById('sidebar'); const btn=document.getElementById('menuBtn'); if(!sb.contains(e.target) && !btn.contains(e.target)) hideSidebar(); });
+</script>
+</body>
+</html>
